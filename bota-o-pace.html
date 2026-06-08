@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bota o pace — Calculadora de Pace & Treinador IA</title>
+<meta name="description" content="Calcule seu pace e gere planilhas de treino personalizadas com IA. Bota o pace e bata seu próximo PR." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root{
+    --bg:#0A0C10; --fg:#F4F6FA; --card:#1A1D23; --tertiary:#272B34;
+    --primary:#D7FF00; --primary-fg:#0A0C10; --muted:#9097A3;
+  }
+  html,body{background:var(--bg); color:var(--fg); font-family:'Inter',ui-sans-serif,system-ui,sans-serif;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Anybody','Space Grotesk',sans-serif; letter-spacing:-0.02em; font-weight:800;}
+  .text-gradient-neon{
+    background:linear-gradient(135deg,#D7FF00,#A8CC00);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .neon-glow{
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--primary) 50%, transparent),
+      0 10px 50px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  .fade-in{animation:fadeIn .35s ease-out both;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .pulse-row{animation:pulseRow 1.2s ease-in-out infinite;}
+  @keyframes pulseRow{0%,100%{opacity:.5;}50%{opacity:1;}}
+  input,select,textarea{color-scheme:dark;}
+  /* Tab triggers */
+  .tab-btn[data-active="true"]{background:var(--primary); color:var(--primary-fg);}
+  .tab-btn[data-active="false"]{background:transparent; color:var(--muted);}
+</style>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          background:'#0A0C10', foreground:'#F4F6FA',
+          card:'#1A1D23', tertiary:'#272B34',
+          primary:{ DEFAULT:'#D7FF00', foreground:'#0A0C10' },
+          muted:{ DEFAULT:'#1A1D23', foreground:'#9097A3' },
+          border:'#272B34', input:'#272B34', ring:'#D7FF00',
+        },
+        fontFamily:{ display:['Anybody','sans-serif'], sans:['Inter','sans-serif'] }
+      }
+    }
+  }
+</script>
+</head>
+<body>
+
+<div class="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-12">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between mb-10">
+    <div class="flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl bg-primary flex items-center justify-center neon-glow">
+        <i data-lucide="zap" class="text-background w-5 h-5"></i>
+      </div>
+      <div>
+        <p class="font-display text-lg leading-none uppercase">Bota o pace</p>
+        <p class="text-xs text-muted-foreground">por corredores, para corredores</p>
+      </div>
+    </div>
+    <span class="text-[11px] uppercase tracking-widest border border-tertiary bg-card px-2.5 py-1 rounded-full text-muted-foreground">beta</span>
+  </header>
+
+  <!-- Hero -->
+  <section class="text-center mb-10 sm:mb-14">
+    <h1 class="font-display text-4xl sm:text-6xl uppercase leading-[0.95]">
+      Bota o <span class="text-gradient-neon">pace</span><br/>
+      e bata seu PR.
+    </h1>
+    <p class="mt-4 text-muted-foreground max-w-xl mx-auto text-sm sm:text-base">
+      Calcule seu pace e gere planilhas de treino personalizadas com IA.
+    </p>
+  </section>
+
+  <!-- Tabs -->
+  <div class="flex justify-center mb-6">
+    <div class="inline-flex p-1 rounded-xl bg-card border border-tertiary">
+      <button class="tab-btn px-5 py-2 rounded-lg text-sm font-semibold transition" data-tab="pace" data-active="true">
+        Calculadora de Pace
+      </button>
+      <button class="tab-btn px-5 py-2 rounded-lg text-sm font-semibold transition" data-tab="coach" data-active="false">
+        Treinador IA
+      </button>
+    </div>
+  </div>
+
+  <!-- PACE TAB -->
+  <section id="tab-pace" class="fade-in">
+    <div class="rounded-2xl bg-card border border-tertiary p-6 sm:p-8">
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Distância</label>
+          <select id="distance" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="3">3 km</option>
+            <option value="5" selected>5 km</option>
+            <option value="10">10 km</option>
+            <option value="15">15 km</option>
+            <option value="21.0975">21,0975 km (Meia)</option>
+            <option value="42.195">42,195 km (Maratona)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Pace alvo (min:seg / km)</label>
+          <div class="mt-2 flex gap-2">
+            <input id="paceMin" type="number" min="2" max="15" value="5" class="w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+            <span class="self-center text-muted-foreground">:</span>
+            <input id="paceSec" type="number" min="0" max="59" value="30" class="w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+        </div>
+      </div>
+      <button id="calcBtn" class="mt-6 w-full sm:w-auto px-6 py-3 rounded-xl bg-primary text-background font-semibold neon-glow hover:opacity-90 transition">
+        Calcular tempo
+      </button>
+    </div>
+
+    <div id="paceResult" class="hidden mt-6 fade-in">
+      <div class="rounded-2xl bg-card border border-tertiary p-6 sm:p-8 neon-glow">
+        <p class="text-xs uppercase tracking-widest text-muted-foreground">Tempo estimado</p>
+        <p id="totalTime" class="font-display text-5xl sm:text-6xl text-gradient-neon mt-2">--:--:--</p>
+        <p id="resultMeta" class="text-sm text-muted-foreground mt-2"></p>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-muted-foreground border-b border-tertiary">
+                <th class="text-left py-2 px-2 font-medium">Distância</th>
+                <th class="text-right py-2 px-2 font-medium">Tempo no mesmo pace</th>
+              </tr>
+            </thead>
+            <tbody id="paceTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COACH TAB -->
+  <section id="tab-coach" class="hidden fade-in">
+    <!-- Form -->
+    <div id="coachForm" class="rounded-2xl bg-card border border-tertiary p-6 sm:p-8">
+      <h2 class="text-2xl mb-1">Conte sobre você</h2>
+      <p class="text-sm text-muted-foreground mb-6">Geramos um plano semanal alinhado ao seu objetivo.</p>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Nome</label>
+          <input id="f_name" placeholder="Deivid" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Idade</label>
+          <input id="f_age" type="number" placeholder="30" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Peso (kg)</label>
+          <input id="f_weight" type="number" placeholder="72" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Altura (cm)</label>
+          <input id="f_height" type="number" placeholder="178" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Nível</label>
+          <select id="f_level" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+            <option>Iniciante</option><option selected>Intermediário</option><option>Avançado</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Prova alvo</label>
+          <input id="f_race" placeholder="Meia Maratona dos Vales" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs uppercase tracking-wider text-muted-foreground">Semanas até a prova</label>
+          <input id="f_weeks" type="number" value="12" class="mt-2 w-full rounded-lg bg-background border border-tertiary px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+      </div>
+
+      <button id="genBtn" class="mt-6 w-full px-6 py-3 rounded-xl bg-primary text-background font-semibold neon-glow hover:opacity-90 transition">
+        Gerar meu plano
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="coachLoading" class="hidden mt-2 rounded-2xl bg-card border border-tertiary p-6 sm:p-8 fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <i data-lucide="loader-2" class="animate-spin text-primary"></i>
+        <p class="text-sm text-muted-foreground">Gerando seu plano com IA…</p>
+      </div>
+      <div class="space-y-3">
+        <div class="h-10 rounded-lg bg-tertiary/60 pulse-row"></div>
+        <div class="h-10 rounded-lg bg-tertiary/60 pulse-row"></div>
+        <div class="h-10 rounded-lg bg-tertiary/60 pulse-row"></div>
+        <div class="h-10 rounded-lg bg-tertiary/60 pulse-row"></div>
+        <div class="h-10 rounded-lg bg-tertiary/60 pulse-row"></div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="coachResult" class="hidden mt-2 fade-in">
+      <div class="rounded-2xl bg-card border border-tertiary p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-muted-foreground">Sua semana</p>
+            <h3 class="text-2xl">Plano personalizado</h3>
+          </div>
+          <span class="text-[11px] uppercase tracking-widest border border-primary/40 text-primary px-2.5 py-1 rounded-full">IA</span>
+        </div>
+
+        <div id="weekGrid" class="grid gap-2"></div>
+
+        <div class="mt-6 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+          <i data-lucide="alert-triangle" class="text-primary mt-0.5"></i>
+          <p class="text-sm">
+            Este é um plano gerado por IA e deve ser validado por um profissional de Educação Física.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-12 text-center text-xs text-muted-foreground">
+    © 2026 Bota o pace
+  </footer>
+</div>
+
+<script>
+  lucide.createInstance ? lucide.createInstance() : lucide.createIcons();
+
+  // --- Tabs ---
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabs.forEach(b=>b.dataset.active = (b===btn).toString());
+      const tab = btn.dataset.tab;
+      document.getElementById('tab-pace').classList.toggle('hidden', tab!=='pace');
+      document.getElementById('tab-coach').classList.toggle('hidden', tab!=='coach');
+    });
+  });
+
+  // --- Helpers ---
+  const fmt = (totalSec) => {
+    totalSec = Math.round(totalSec);
+    const h = Math.floor(totalSec/3600);
+    const m = Math.floor((totalSec%3600)/60);
+    const s = totalSec%60;
+    const pad = (n)=>String(n).padStart(2,'0');
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  };
+
+  // --- Pace ---
+  const DISTS = [3,5,10,15,21.0975,42.195];
+  const LABELS = {3:'3 km',5:'5 km',10:'10 km',15:'15 km',21.0975:'21,0975 km (Meia)',42.195:'42,195 km (Maratona)'};
+
+  document.getElementById('calcBtn').addEventListener('click', ()=>{
+    const d = parseFloat(document.getElementById('distance').value);
+    const min = parseInt(document.getElementById('paceMin').value||'0',10);
+    const sec = parseInt(document.getElementById('paceSec').value||'0',10);
+    const paceSec = min*60+sec;
+    if(!paceSec){return;}
+
+    document.getElementById('totalTime').textContent = fmt(d*paceSec);
+    document.getElementById('resultMeta').textContent =
+      `${LABELS[d]||d+' km'} a ${min}:${String(sec).padStart(2,'0')} min/km`;
+
+    const tbody = document.getElementById('paceTable');
+    tbody.innerHTML = '';
+    DISTS.forEach(dist=>{
+      const active = dist===d;
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-tertiary/60 '+(active?'bg-primary/10':'');
+      tr.innerHTML = `
+        <td class="py-2.5 px-2 ${active?'text-primary font-semibold':''}">${LABELS[dist]}</td>
+        <td class="py-2.5 px-2 text-right tabular-nums ${active?'text-primary font-semibold':''}">${fmt(dist*paceSec)}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('paceResult').classList.remove('hidden');
+  });
+
+  // --- Coach ---
+  const MOCK_WEEK = [
+    {day:'Segunda', title:'Descanso ativo', detail:'Mobilidade + caminhada leve 20\''},
+    {day:'Terça',   title:'Tiro de 400m',   detail:'10 x 400m forte, 200m trote'},
+    {day:'Quarta',  title:'Rodagem regenerativa', detail:'40\' em pace conversa'},
+    {day:'Quinta',  title:'Rodagem leve',  detail:'50\' Z2 + 6 strides'},
+    {day:'Sexta',   title:'Descanso',      detail:'Recuperação total'},
+    {day:'Sábado',  title:'Longão',        detail:'14 km com 5 km finais no pace de prova'},
+    {day:'Domingo', title:'Cross-training',detail:'45\' bike/natação Z2'},
+  ];
+
+  document.getElementById('genBtn').addEventListener('click', ()=>{
+    document.getElementById('coachForm').classList.add('hidden');
+    document.getElementById('coachLoading').classList.remove('hidden');
+    document.getElementById('coachResult').classList.add('hidden');
+
+    setTimeout(()=>{
+      document.getElementById('coachLoading').classList.add('hidden');
+      const grid = document.getElementById('weekGrid');
+      grid.innerHTML='';
+      MOCK_WEEK.forEach(w=>{
+        const el = document.createElement('div');
+        el.className = 'flex items-center justify-between gap-4 rounded-xl border border-tertiary bg-background px-4 py-3';
+        el.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-2 h-10 rounded-full bg-primary"></div>
+            <div class="min-w-0">
+              <p class="text-[11px] uppercase tracking-widest text-muted-foreground">${w.day}</p>
+              <p class="font-semibold truncate">${w.title}</p>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-muted-foreground text-right max-w-[55%]">${w.detail}</p>`;
+        grid.appendChild(el);
+      });
+      document.getElementById('coachResult').classList.remove('hidden');
+      lucide.createIcons();
+    }, 1600);
+  });
+</script>
+</body>
+</html>
